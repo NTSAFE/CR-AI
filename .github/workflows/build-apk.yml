@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'CR-AI-Final-v0.3.zip'
+      - 'CR-AI-Final-v0.4.zip'
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract project
-        run: unzip -q CR-AI-Final-v0.3.zip -d project
+        run: unzip -q CR-AI-Final-v0.4.zip -d project
 
       - name: Build APK
         run: gradle -p project assembleDebug
