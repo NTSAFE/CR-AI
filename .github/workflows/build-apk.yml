@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'CR-AI-Final-v0.4.zip'
+      - 'CR-AI-v2-Live-Analysis-Source.zip'
 
 permissions:
   contents: read
@@ -12,6 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -25,7 +26,10 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract project
-        run: unzip -q CR-AI-Final-v0.4.zip -d project
+        run: |
+          mkdir project
+          unzip -q CR-AI-v2-Live-Analysis-Source.zip -d project
+          find project -name gradlew -type f -exec chmod +x {} \;
 
       - name: Build APK
         run: gradle -p project assembleDebug
@@ -33,4 +37,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: CR-AI-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: project/**/app/build/outputs/apk/debug/app-debug.apk
