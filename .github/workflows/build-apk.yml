@@ -27,14 +27,30 @@ jobs:
 
       - name: Extract project
         run: |
-          mkdir project
+          mkdir -p project
           unzip -q CR-AI-v2-Live-Analysis-Source.zip -d project
-          find project -name gradlew -type f -exec chmod +x {} \;
+
+      - name: Find Gradle project
+        run: |
+          PROJECT_DIR=$(dirname "$(find project -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
+            echo "Gradle project not found"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          echo "Project found at: $PROJECT_DIR"
 
       - name: Build APK
-        run: gradle -p project assembleDebug
+        run: |
+          gradle -p "$PROJECT_DIR" assembleDebug
+
+      - name: Prepare APK
+        run: |
+          mkdir -p output
+          find "$PROJECT_DIR" -name app-debug.apk -exec cp {} output/app-debug.apk \;
+          test -f output/app-debug.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: CR-AI-APK
-          path: project/**/app/build/outputs/apk/debug/app-debug.apk
+          path: output/app-debug.apk
